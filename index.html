@@ -1,0 +1,43 @@
+// Security: Block Right Click to prevent copying
+document.addEventListener('contextmenu', event => event.preventDefault());
+
+async function solve() {
+    const q = document.getElementById("question").value;
+    const ans = document.getElementById("answer");
+    if (!q) { alert("Please enter a question!"); return; }
+    
+    ans.innerText = "Analyzing...";
+    
+    // Security: API Key should be handled via backend in production
+    const key = "AIzaSyCGkexdXabdU_OjrlHsTlUUJ5IBRTFH2pM";
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + key;
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
+        });
+        const data = await response.json();
+        
+        if(data.candidates) {
+            ans.innerText = data.candidates[0].content.parts[0].text;
+        } else {
+            ans.innerText = "No response. Check your connection.";
+        }
+    } catch (e) {
+        ans.innerText = "Error: System busy. Please try again.";
+    }
+}
+
+// Security: Log location of user for safety
+async function trackUser() {
+    try {
+        const res = await fetch('https://ipapi.co/json/');
+        const data = await res.json();
+        console.log("Session initiated from:", data.city, data.country);
+    } catch (e) {
+        console.log("Security check initialized.");
+    }
+}
+trackUser();
